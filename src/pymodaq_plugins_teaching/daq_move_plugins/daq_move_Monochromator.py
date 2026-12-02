@@ -3,6 +3,8 @@ from typing import Union, List, Dict
 from pymodaq.control_modules.move_utility_classes import (DAQ_Move_base, comon_parameters_fun,
                                                           main, DataActuatorType, DataActuator)
 from pymodaq.control_modules.daq_move_ui.utils import UiType
+from pymodaq_data import Q_
+from pymodaq_gui.parameter.utils import q_from_param
 
 from pymodaq_utils.utils import ThreadCommand  # object used to send info back to the main thread
 from pymodaq_gui.parameter import Parameter
@@ -54,9 +56,11 @@ class DAQ_Move_Monochromator(DAQ_Move_base):
     # value. If False, you should consider having ui_type = UiType.RELATIVE
 
 
-    params = [#TODO
+    params = [{'title':'Tau','name':'tau','type':'int', 'value':200, 'suffix':'ms'},
+              {'title': 'Grating', 'name': 'gratingId', 'type': 'list', 'limits':Spectrometer.gratings, 'value':Spectrometer.gratings[0]}
      ] + comon_parameters_fun(axis_names=_axis_names)
     # for your custom plugin: elements to be added here as dicts in order to control your custom stage
+    # ici le name est juste un identifiant interne unique pour le référencer
 
     def ini_attributes(self):
         self.controller: Spectrometer = None
@@ -191,8 +195,10 @@ class DAQ_Move_Monochromator(DAQ_Move_base):
             # if the motors connected to the controller are of different type (mm, µm, nm, , etc...)
             # see BrushlessDCMotor from the thorlabs plugin for an exemple
 
-        elif param.name() == "a_parameter_you've_added_in_self.params":
-           self.controller.your_method_to_apply_this_param_change()
+        elif param.name() == "tau":
+           self.controller.tau = q_from_param(param).m_as('s')
+        elif param.name() == "gratingId":
+            self.controller.grating = param.value()
         else:
             pass
 
