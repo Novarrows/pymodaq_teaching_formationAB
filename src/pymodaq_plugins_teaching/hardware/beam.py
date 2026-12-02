@@ -4,8 +4,9 @@ The measurement of the beam (position and size) is what the trainees write, see 
 from typing import Tuple
 
 import numpy as np
-
+import laserbeamsize as lbs
 from pymodaq_utils.math_utils import gauss2D
+
 
 
 # gauss1D(x, x0, dx) = exp(-2 ln2 (x - x0)^2 / dx^2) = exp(-2 (x - x0)^2 / w^2) with w = dx / sqrt(ln2) the beam radius at
@@ -32,3 +33,12 @@ def gaussian_beam_image(shape: Tuple[int, int] = (200, 300), center: Tuple[float
     if noise > 0:
         image = image + noise * np.random.rand(ny, nx)
     return image
+
+def beam_properties (my_beam):
+    x, y, d_major, d_minor, phi = lbs.beam_size(my_beam)
+    return x, y, d_major, d_minor, phi
+
+if __name__ == '__main__':
+    beam_test = gaussian_beam_image(center=(0, 0), size=(40, 20))
+    x, y, d_major, d_minor, phi = beam_properties(beam_test)
+    print(x, y, d_major, d_minor, phi)
