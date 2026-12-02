@@ -5,6 +5,7 @@ from pymodaq.control_modules.viewer_utility_classes import main
 from pymodaq_plugins_teaching.hardware.spectrometer import Spectrometer
 
 class DAQ_1DViewer_SpectreAnalyseur(DAQ_0DViewer_PhotodiodeMonochromator):
+
     def grab_data(self, Naverage=1, **kwargs):
         """Start a grab from the detector
 
@@ -17,10 +18,12 @@ class DAQ_1DViewer_SpectreAnalyseur(DAQ_0DViewer_PhotodiodeMonochromator):
             others optionals arguments
         """
         # synchrone version (blocking function)
-        data_raw = self.controller._get_data_1D()
-        my_axis = Axis('myaxis', units='nm', data=self.controller.get_wavelength_axis(), index=0)
-        data_plugin = DataFromPlugins(name='raw_diode_spectra', data=[data_raw], dim='Data1D', labels=['intensity'], axes=[my_axis])
-        self.dte_signal.emit(DataToExport(name='diode_spectra', data=[data_plugin]))
+        data_raw = self.controller.grab_spectrum()
+        my_axis = Axis('Longueur onde', units='nm', data=self.controller.get_wavelength_axis(), index=0)
+        data_plugin = DataFromPlugins(name='Spectre_full', data=[data_raw], labels=['Spectre'], axes=[my_axis])
+        data_plugin2 = data_plugin.vsig[500:550]
+        data_plugin2.name = 'Spectre_zoom'
+        self.dte_signal.emit(DataToExport(name='all_spectre', data=[data_plugin, data_plugin2]))
 
 
 if __name__ == '__main__':

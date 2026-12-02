@@ -86,7 +86,7 @@ class DAQ_0DViewer_PhotodiodeMonochromator(DAQ_Viewer_base):
             others optionals arguments
         """
         # synchrone version (blocking function)
-        data_tot = self.controller._get_data_0D()
+        data_tot = self.controller.grab_monochromator()
         self.dte_signal.emit(DataToExport(name='diode_intensity',
                                           data=[DataFromPlugins(name='raw_diode', data=[data_tot],
                                                                 dim='Data0D', labels=['intensity'])]))
